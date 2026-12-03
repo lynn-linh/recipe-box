@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lynn's Recipe Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ovo&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and calm: a personal recipe box, not a food blog
+   IDEA a card file of tested recipes on parchment; each card opens to the recipe and the original doc
+   PICTURE the card grid itself, food photos where they exist, ruled index cards where not
+   COLOUR light beige-white ground; burnt sienna is used only for text (titles in sienna, body in a deep sienna brown)
+   TYPE Ovo for titles, Instrument Sans for everything read
+   LAYOUT title and intro on parchment, filters, then a 4-up grid (2-up at 720px, 1-up on phones) */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f1,#1d1611);--deep:light-dark(#f3ecdf,#2a2019);--line:light-dark(#e2d6c1,#4a3a2d);--ink:light-dark(#4b2516,#ecd9c4);--muted:light-dark(#7a4e38,#c4a68f);--sienna:light-dark(#9a3f1c,#e89a72);--tint:var(--deep)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.serif{font-family:"Ovo",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sienna);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.lid .wrap{padding-block:clamp(36px,6vw,72px) 0}
+.lid h1{margin:0;font-size:clamp(40px,5.8vw,64px);line-height:1.05;text-wrap:balance;color:var(--sienna)}
+.intro{padding-block:14px 8px}
+.intro p{margin:0;max-width:62ch;font-size:18px;line-height:1.6}
+</style>
+<header class="lid"><div class="wrap"><h1 class="serif">Lynn's recipe box</h1></div></header>
+<section class="wrap intro">
+  <p>Here's my final project featuring 42 of my hand-selected recipes that I have formed, developed, and tested since 2020. Search by name or ingredient, or open any card to see the recipe and the original doc.</p>
+</section>
+
+<style>
+.tools{z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tools .wrap{display:grid;gap:12px;padding-block:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 100%;position:relative;display:block}
+.search input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px 0 40px;font-size:16px}
+.search input:focus{border-color:var(--muted);outline:none}
+.search svg{position:absolute;left:13px;top:14px;width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--deep)}
+.seg button{border:0;background:none;border-radius:999px;padding:0 16px;height:38px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--sienna);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;height:34px;padding:0 13px;cursor:pointer;font-size:14px;color:var(--muted)}
+.chip:hover{border-color:var(--muted);color:var(--ink)}
+.chip[aria-pressed=true]{border-color:var(--muted);color:var(--sienna);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.count{font-size:14px;color:var(--muted);margin-left:auto;white-space:nowrap}
+@media(min-width:900px){.tools{position:sticky;top:0}}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chip{flex:none}}
+.clear{border:0;background:none;color:var(--sienna);font-weight:600;cursor:pointer;padding:0 4px;height:34px;font-size:14px}
+</style>
+<div class="tools"><div class="wrap">
+  <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search recipes or ingredients" aria-label="Search recipes or ingredients" autocomplete="off"></label>
+  <div class="row">
+    <div class="seg" role="group" aria-label="Sweet or savory">
+      <button id="f-all" data-f="all" aria-pressed="true">All</button><button id="f-sweet" data-f="sweet" aria-pressed="false">Sweet</button><button id="f-savory" data-f="savory" aria-pressed="false">Savory</button>
+    </div>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="chips" id="chips" aria-label="Filter by ingredient"></div>
+</div></div>
+
+<style>
+main{padding-block:28px 56px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:22px}
+.card{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0;cursor:pointer;overflow:hidden;transition:transform .2s ease,border-color .2s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--muted)}
+.cover{aspect-ratio:4/3;width:100%;background:var(--tint);position:relative;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover .ph{position:absolute;inset:0;padding:30px 18px 0 22px;font-size:14px;line-height:28px;color:var(--muted);background:repeating-linear-gradient(to bottom,transparent 0 27px,var(--line) 27px 28px) 0 2px/100% 100% no-repeat,var(--tint)}
+.cover .ph::before{content:"";position:absolute;left:0;right:0;top:28px;height:2px;background:var(--line)}
+.ph span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph span:first-child{margin-top:2px}
+.meta{flex:1;padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.meta h2{margin:0;font-size:22px;line-height:1.2;text-wrap:balance;color:var(--sienna)}
+.sub{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--muted);margin-top:auto;padding-top:6px}
+.tag{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{display:none}
+.empty{grid-column:1/-1;text-align:center;padding:60px 16px;color:var(--muted)}
+.empty .serif{font-size:30px;color:var(--ink);margin:0 0 6px}
+footer{border-top:1px solid var(--line);padding-block:26px 40px;font-size:14px;color:var(--muted)}
+footer p{margin:0;max-width:70ch}
+</style>
+<main class="wrap"><div class="grid" id="grid" aria-live="polite"><p class="empty">Loading recipes…</p></div></main>
+<footer class="wrap"><p>Built for INFO 206B. Ingredients were parsed from the recipe docs with regular expressions and grouped into 65 canonical names; the ingredient filters intersect sets from an inverted index, the same structure as in the notebook. Sweet and savory labels come from a simple ingredient rule, so a few may be debatable.</p></footer>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;display:none;background:color-mix(in srgb,#2a170e 45%,transparent)}
+.sheet.open{display:block}
+.panel{position:absolute;inset:clamp(0px,3vw,32px) 0 0;margin:0 auto;max-width:960px;background:var(--bg);border-radius:16px 16px 0 0;overflow:auto;overscroll-behavior:contain;animation:up .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.ptop{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(4vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+.back{border:1px solid var(--line);background:var(--bg);border-radius:999px;height:44px;padding:0 16px;cursor:pointer;font-weight:500}
+.back:hover{border-color:var(--muted)}
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--deep)}
+.tabs button{border:0;background:none;border-radius:999px;padding:0 14px;height:38px;cursor:pointer;font-weight:500;color:var(--muted);white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--sienna);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.pbody{padding:26px max(4vw,16px) 64px}
+.head{display:grid;gap:10px;margin-bottom:22px}
+.head h2{margin:0;font-size:clamp(32px,4.6vw,46px);line-height:1.1;text-wrap:balance;color:var(--sienna)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--muted)}
+.hero{width:100%;max-height:380px;object-fit:cover;border-radius:12px;margin-bottom:26px;display:block}
+.doc{max-width:68ch}
+.doc h3{font-family:"Ovo",Georgia,serif;font-weight:400;font-size:23px;margin:26px 0 8px;color:var(--sienna)}
+.doc h3:first-child{margin-top:0}
+.doc ul{margin:0 0 4px;padding-left:20px}
+.doc li{margin:4px 0}
+.doc li::marker{color:var(--sienna)}
+.doc ul.sub2{padding-left:22px;color:var(--muted)}
+.doc ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.doc ol li{display:grid;grid-template-columns:34px 1fr;margin:10px 0}
+.doc ol li::before{content:attr(data-n);font-family:"Ovo",Georgia,serif;font-weight:400;font-size:22px;line-height:1.2;color:var(--sienna)}
+.doc p{margin:10px 0}
+.doc .log{margin:12px 0;padding:2px 0 2px 14px;border-left:2px solid var(--line);font-style:italic;color:var(--sienna);font-size:15px}
+.pages{display:grid;gap:20px;justify-items:center}
+.pages img{width:100%;max-width:780px;border:1px solid var(--line);border-radius:8px;background:#fff;display:block}
+.pages figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
+@media(max-width:600px){.panel{inset:0;border-radius:0}.ptop{flex-wrap:wrap}.tabs{order:2;width:100%}.tabs button{flex:1}}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <div class="panel" id="panel">
+    <div class="ptop"><button class="back" id="close">← All recipes</button>
+      <div class="tabs" role="tablist"><button id="t-recipe" role="tab" aria-selected="true">Recipe</button><button id="t-doc" role="tab" aria-selected="false">Original doc</button></div>
+    </div>
+    <div class="pbody" id="pbody"></div>
+  </div>
+</div>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const state = {q: "", f: "all", chips: new Set(), tab: "recipe"};
+let data = [], bySlug = new Map(), index = new Map();
+const CHIPS = ["sugar","butter","egg","flour","vanilla","chocolate","garlic","onion","chili","citrus","soy sauce","vinegar","tomato","herbs","lentils","rice","noodles","fish"];
+
+function titleOf(r){ return r.title; }
+function searchText(r){ return (r.title + " " + r.canon.join(" ") + " " + r.blocks.filter(b => b[0]==="li").map(b => b[2]).join(" ")).toLowerCase(); }
+
+function results(){
+  let pool = data;
+  if (state.chips.size){                                       // intersection of inverted-index sets
+    let sets = [...state.chips].map(c => index.get(c) || new Set());
+    sets.sort((a,b) => a.size - b.size);
+    pool = pool.filter(r => sets.every(s => s.has(r.slug)));
+  }
+  if (state.f !== "all") pool = pool.filter(r => r.label === state.f);
+  const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length) pool = pool.filter(r => words.every(w => r._s.includes(w)));
+  return pool;
+}
+
+function firstIngredients(r){                                 // top-level bullets before the first numbered step
+  const stop = r.blocks.findIndex(b => b[0] === "step");
+  return (stop < 0 ? r.blocks : r.blocks.slice(0, stop)).filter(b => b[0] === "li" && !b[1]);
+}
+
+function card(r){
+  const cover = r.photo
+    ? `<img src="photo/${esc(r.photo)}" alt="" loading="lazy">`
+    : `<div class="ph" aria-hidden="true">${firstIngredients(r).slice(0,5).map(b => `<span>${esc(b[2])}</span>`).join("")}</div>`;
+  const facts = [r.yield ? `<span>${esc(r.yield)}</span>` : "", `<span class="tag"><i class="dot ${r.label}"></i>${r.label === "sweet" ? "Sweet" : "Savory"}</span>`].join("");
+  return `<button class="card" data-slug="${esc(r.slug)}"><div class="cover">${cover}</div><div class="meta"><h2 class="serif">${esc(r.title)}</h2><div class="sub">${facts}</div></div></button>`;
+}
+
+function render(){
+  const list = results();
+  $("count").textContent = `${list.length} of ${data.length} recipes`;
+  $("grid").innerHTML = list.length ? list.map(card).join("")
+    : `<div class="empty"><p class="serif">Nothing in the box matches that.</p><button class="clear" id="reset">Clear search and filters</button></div>`;
+  $("chips").innerHTML = CHIPS.filter(c => index.has(c)).map(c => `<button class="chip" data-chip="${esc(c)}" aria-pressed="${state.chips.has(c)}">${esc(c)}</button>`).join("")
+    + (state.chips.size || state.q || state.f !== "all" ? `<button class="clear" id="reset2">Clear</button>` : "");
+  for (const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", b.dataset.f === state.f);
+}
+
+function blocksHTML(blocks){
+  let out = "", i = 0;
+  while (i < blocks.length){
+    const [t] = blocks[i];
+    if (t === "li"){
+      let html = "<ul>";
+      while (i < blocks.length && blocks[i][0] === "li"){
+        const [, lvl, s] = blocks[i];
+        html += lvl ? `<li style="list-style:circle;margin-left:20px;color:var(--muted)">${esc(s)}</li>` : `<li>${esc(s)}</li>`;
+        i++;
+      }
+      out += html + "</ul>";
+    } else if (t === "step"){
+      let html = "<ol>";
+      while (i < blocks.length && blocks[i][0] === "step"){ html += `<li data-n="${blocks[i][1]}"><span>${esc(blocks[i][2])}</span></li>`; i++; }
+      out += html + "</ol>";
+    } else {
+      const s = esc(blocks[i][2]);
+      const hs = blocks[i][2].charAt(0).toUpperCase() + blocks[i][2].slice(1).toLowerCase();
+      out += t === "h" ? `<h3>${esc(hs)}</h3>` : t === "log" ? `<p class="log">${s}</p>` : `<p>${s}</p>`;
+      i++;
+    }
+  }
+  return out;
+}
+
+function fmtDate(iso){ const [y,m,d] = iso.split("-").map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"}); }
+
+function openRecipe(slug){
+  const r = bySlug.get(slug);
+  if (!r) return closeRecipe(false);
+  const facts = [
+    r.yield && `<span>${esc(r.yield)}</span>`,
+    `<span class="tag"><i class="dot ${r.label}"></i>${r.label === "sweet" ? "Sweet" : "Savory"}</span>`,
+    r.temps.length && `<span>Oven ${r.temps.map(t => t + "°F").join(" / ")}</span>`,
+    r.made.length && `<span>Made ${r.made.map(fmtDate).join(", ")}</span>`
+  ].filter(Boolean).join("");
+  const head = `<div class="head"><h2 class="serif" id="ptitle">${esc(r.title)}</h2><div class="facts">${facts}</div></div>`;
+  const body = state.tab === "recipe"
+    ? (r.photo ? `<img class="hero" src="photo/${esc(r.photo)}" alt="${esc(r.title)}">` : "") + `<div class="doc">${blocksHTML(r.blocks)}</div>`
+    : `<div class="pages">${r.pages.map((p, n) => `<figure style="margin:0;width:100%;display:grid;justify-items:center"><img src="img/${esc(p)}" alt="${esc(r.title)}, page ${n+1}" loading="lazy"><figcaption>Page ${n+1} of ${r.pages.length}</figcaption></figure>`).join("")}</div>`;
+  $("pbody").innerHTML = head + body;
+  $("t-doc").textContent = `Original doc · ${r.pages.length} ${r.pages.length === 1 ? "page" : "pages"}`;
+  $("t-recipe").setAttribute("aria-selected", state.tab === "recipe");
+  $("t-doc").setAttribute("aria-selected", state.tab === "doc");
+  const wasOpen = $("sheet").classList.contains("open");
+  $("sheet").classList.add("open");
+  document.body.style.overflow = "hidden";
+  if (!wasOpen){ $("panel").scrollTop = 0; $("close").focus(); }
+}
+
+function closeRecipe(updateHash = true){
+  $("sheet").classList.remove("open");
+  document.body.style.overflow = "";
+  if (updateHash && location.hash) history.replaceState(null, "", location.pathname + location.search);
+}
+
+function route(){
+  const slug = location.hash.slice(1);
+  if (slug && bySlug.has(slug)){ state.tab = "recipe"; openRecipe(slug); } else closeRecipe(false);
+}
+
+document.addEventListener("click", e => {
+  const c = e.target.closest(".card"); if (c){ location.hash = c.dataset.slug; return; }
+  const ch = e.target.closest(".chip"); if (ch){ const k = ch.dataset.chip; state.chips.has(k) ? state.chips.delete(k) : state.chips.add(k); render(); return; }
+  const sg = e.target.closest(".seg button"); if (sg){ state.f = sg.dataset.f; render(); return; }
+  if (e.target.closest("#reset,#reset2")){ state.q = ""; state.f = "all"; state.chips.clear(); $("q").value = ""; render(); return; }
+  if (e.target.id === "sheet" || e.target.closest("#close")){ closeRecipe(); return; }
+  const tb = e.target.closest(".tabs button"); if (tb){ state.tab = tb.id === "t-doc" ? "doc" : "recipe"; openRecipe(location.hash.slice(1)); $("panel").scrollTop = 0; }
+});
+$("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("sheet").classList.contains("open")) closeRecipe(); });
+window.addEventListener("hashchange", route);
+
+fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(json => {
+  data = json;
+  for (const r of data){
+    r._s = searchText(r);
+    bySlug.set(r.slug, r);
+    for (const c of r.canon){ if (!index.has(c)) index.set(c, new Set()); index.get(c).add(r.slug); }
+  }
+  render(); route();
+}).catch(() => { $("grid").innerHTML = `<p class="empty">The recipes couldn't load. Try refreshing the page.</p>`; });
+}
+</script>
+</body>
+</html>
